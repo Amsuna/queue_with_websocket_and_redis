@@ -72,7 +72,7 @@
       toastCleared: 'Cleared completed visits.',
       toastReset: 'Queue has been reset.',
       toastError: 'Queue action failed.',
-      confirmReset: 'Reset the entire queue and restart ticket numbers at #1?',
+      confirmReset: 'Reset the entire queue and restart ticket numbers at 1?',
 
       chimeOn: 'Chime on',
       chimeOff: 'Chime off',

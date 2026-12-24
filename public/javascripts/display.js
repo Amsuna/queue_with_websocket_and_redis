@@ -96,7 +96,7 @@
     if (current) {
       els.stageEmpty.hidden = true;
       els.stageActive.hidden = false;
-      els.stageTicket.textContent = `#${current.ticket}`;
+      els.stageTicket.textContent = String(current.ticket);
       els.stageName.textContent = current.name;
       els.stageReason.textContent = current.reason || t('stageProceedSubtitle');
 
@@ -131,7 +131,7 @@
       const ticket = document.createElement('span');
       ticket.className = 'up-next-ticket';
       ticket.dir = 'ltr';
-      ticket.textContent = `#${item.ticket}`;
+      ticket.textContent = String(item.ticket);
 
       const name = document.createElement('span');
       name.className = 'up-next-name';

@@ -108,7 +108,7 @@
   function renderBanner() {
     if (state.current) {
       els.nowServingBanner.hidden = false;
-      els.currentTicket.textContent = `#${state.current.ticket}`;
+      els.currentTicket.textContent = String(state.current.ticket);
       els.currentName.textContent = state.current.name;
       els.currentReason.textContent = state.current.reason || t('consultation');
     } else {
@@ -196,7 +196,7 @@
       const badge = document.createElement('span');
       badge.className = 'ticket-badge';
       badge.dir = 'ltr';
-      badge.textContent = `#${item.ticket}`;
+      badge.textContent = String(item.ticket);
 
       const info = document.createElement('div');
       info.className = 'patient-info';

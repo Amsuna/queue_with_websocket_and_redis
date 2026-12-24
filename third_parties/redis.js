@@ -124,7 +124,7 @@ exports.getQueue = function getQueue(callback) {
         return {
           arrange_number: Number(key),
           ticket: String(key),
-          name: parsed.name || `Patient #${key}`,
+          name: parsed.name || `Patient ${key}`,
           phone: parsed.phone || '',
           reason: parsed.reason || '',
           status: parsed.status || 'waiting',
@@ -275,7 +275,7 @@ exports.updateStatus = function updateStatus(arrangeNumber, status, callback) {
   const key = String(arrangeNumber);
   redisClient.hget(RESERVATIONS_KEY, key, (err, rawValue) => {
     if (err) return callback(err);
-    if (!rawValue) return callback(new Error(`Reservation #${key} not found.`));
+    if (!rawValue) return callback(new Error(`Reservation ${key} not found.`));
 
     const current = safeParse(rawValue) || {};
     const updated = {

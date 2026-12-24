@@ -143,7 +143,7 @@ A "command window" is a simple black (or white) text box where you can paste a s
    - **Waiting / في الانتظار** — patient is booked and waiting.
    - **Confirmed / مؤكد** — patient has already arrived at the clinic (confirmed patients are called first!).
 7. Click the teal button **Add to Queue / إضافة إلى الطابور**.
-8. The patient immediately gets a ticket number (like `#1`, `#2`, `#3`) and appears on **both** screens at the exact same moment.
+8. The patient immediately gets a ticket number (like `1`, `2`, `3`) and appears on **both** screens at the exact same moment.
 
 ### Confirm a Patient Has Arrived
 - Find the patient in the **Live Queue / الطابور المباشر** list.
@@ -178,7 +178,7 @@ At the top of the queue list, click:
 
 ### Clean Up at the End of the Day
 - **Clear completed / مسح المكتمل** — removes only finished visits and keeps anyone still waiting.
-- **Reset queue / إعادة تعيين الطابور** — clears **everyone** and resets ticket numbers back to `#1` for a fresh day (it will ask you to confirm first so you can't click it by accident).
+- **Reset queue / إعادة تعيين الطابور** — clears **everyone** and resets ticket numbers back to `1` for a fresh day (it will ask you to confirm first so you can't click it by accident).
 
 ---
 
