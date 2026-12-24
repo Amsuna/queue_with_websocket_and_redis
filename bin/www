@@ -22,13 +22,7 @@ app.set('port', port);
 
 var server = http.createServer(app);
 
-socket(server,
-  function(data,action_type){
-    redis.setData(data ,action_type);
-  },
- function(callback){
-    redis.getData(callback);
-  });
+socket(server, redis);
 /**
  * Listen on provided port, on all network interfaces.
  */
@@ -95,4 +89,5 @@ function onListening() {
     ? 'pipe ' + addr
     : 'port ' + addr.port;
   debug('Listening on ' + bind);
+  console.log('Clinic Queue server listening on http://localhost:' + addr.port);
 }

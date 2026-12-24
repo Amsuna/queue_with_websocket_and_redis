@@ -1,0 +1,50 @@
+extends layout
+
+block content
+  header.display-topbar
+    .brand
+      .brand-mark(aria-hidden='true')
+        svg(width='20', height='20', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2.2', stroke-linecap='round', stroke-linejoin='round')
+          path(d='M12 5v14M5 12h14')
+      .brand-text
+        h1.brand-title(data-i18n='brandTitle') طابور العيادة
+        span.brand-sub(data-i18n='displaySub') غرفة الانتظار
+    .display-meta
+      button.btn.btn-ghost.btn-sm#langToggleBtn(type='button', aria-label='تغيير اللغة إلى الإنجليزية')
+        svg(width='15', height='15', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2', stroke-linecap='round', stroke-linejoin='round')
+          circle(cx='12', cy='12', r='10')
+          line(x1='2', y1='12', x2='22', y2='12')
+          path(d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z')
+        span.lang-toggle-label English
+      button.btn.btn-ghost.btn-sm#soundToggleBtn(type='button', aria-pressed='false')
+        svg(width='16', height='16', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2', stroke-linecap='round', stroke-linejoin='round')
+          polygon(points='11 5 6 9 2 9 2 15 6 15 11 19 11 5')
+          line#soundMuteLine1(x1='23', y1='9', x2='17', y2='15')
+          line#soundMuteLine2(x1='17', y1='9', x2='23', y2='15')
+        span#soundToggleLabel(data-i18n='chimeOff') التنبيه الصوتي متوقف
+      .connection-status#displayConnection(data-state='connecting', role='status', aria-live='polite')
+        span.status-dot
+        span#displayConnectionLabel(data-i18n='connecting') جارٍ الاتصال...
+      time.display-clock#liveClock(dir='auto') --:--
+
+  main.display-grid
+    section.serving-stage#servingStage(aria-live='polite')
+      span.stage-eyebrow(data-i18n='nowServing') يُخدَم الآن
+      .stage-empty#stageEmpty
+        .stage-ticket-placeholder(dir='ltr') --
+        p.stage-subtitle(data-i18n='stageEmptySubtitle') في انتظار استدعاء المريض التالي
+      .stage-active#stageActive(hidden)
+        .stage-ticket#stageTicket(dir='ltr') #0
+        .stage-name#stageName(dir='auto')
+        .stage-reason#stageReason(dir='auto')
+
+    aside.up-next-panel(aria-labelledby='upNextHeading')
+      .up-next-header
+        h2.up-next-title#upNextHeading(data-i18n='upNext') التالي في الدور
+        span.waiting-count#waitingCount لا يوجد انتظار
+      ol.up-next-list#upNextList
+      .up-next-empty#upNextEmpty
+        p(data-i18n='upNextEmpty') لا يوجد مرضى في الانتظار حاليًا.
+
+block scripts
+  script(src='/javascripts/display.js')

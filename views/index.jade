@@ -1,5 +1,122 @@
 extends layout
 
 block content
-  h1= title
-  p test #{title}
+  header.topbar
+    .topbar-inner
+      .brand
+        .brand-mark(aria-hidden='true')
+          svg(width='20', height='20', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2.2', stroke-linecap='round', stroke-linejoin='round')
+            path(d='M12 5v14M5 12h14')
+        .brand-text
+          h1.brand-title(data-i18n='brandTitle') طابور العيادة
+          span.brand-sub(data-i18n='receptionSub') مكتب الاستقبال
+      nav.topbar-actions(aria-label='Primary')
+        .connection-status#connectionStatus(data-state='connecting', role='status', aria-live='polite')
+          span.status-dot
+          span#connectionLabel(data-i18n='connecting') جارٍ الاتصال...
+        button.btn.btn-ghost.btn-sm#langToggleBtn(type='button', aria-label='تغيير اللغة إلى الإنجليزية')
+          svg(width='15', height='15', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2', stroke-linecap='round', stroke-linejoin='round')
+            circle(cx='12', cy='12', r='10')
+            line(x1='2', y1='12', x2='22', y2='12')
+            path(d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z')
+          span.lang-toggle-label English
+        a.btn.btn-ghost#openDisplayLink(href='/display', target='_blank', rel='noopener')
+          svg(width='16', height='16', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2', stroke-linecap='round', stroke-linejoin='round')
+            rect(x='2', y='3', width='20', height='14', rx='2')
+            path(d='M8 21h8M12 17v4')
+          span(data-i18n='openDisplay') شاشة الانتظار
+
+  main.container
+    section.summary-strip(aria-label='Queue summary')
+      .stat-item
+        span.stat-label(data-i18n='statWaiting') في الانتظار
+        strong.stat-value#statWaiting 0
+      .stat-item
+        span.stat-label(data-i18n='statConfirmed') مؤكد
+        strong.stat-value#statConfirmed 0
+      .stat-item
+        span.stat-label(data-i18n='statInRoom') داخل الكشف
+        strong.stat-value.stat-accent#statInRoom 0
+      .stat-item
+        span.stat-label(data-i18n='statCompleted') مكتمل
+        strong.stat-value#statCompleted 0
+      .stat-cta
+        button.btn.btn-primary.btn-lg#callNextBtn(type='button', disabled)
+          svg(width='18', height='18', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2.2', stroke-linecap='round', stroke-linejoin='round')
+            polygon(points='5 4 15 12 5 20 5 4')
+            line(x1='19', y1='5', x2='19', y2='19')
+          span(data-i18n='callNext') استدعاء المريض التالي
+
+    .workspace-grid
+      aside.panel.panel-form(aria-labelledby='addFormHeading')
+        .panel-header
+          div
+            h2.panel-title#addFormHeading(data-i18n='newReservation') حجز جديد
+            span.panel-hint(data-i18n='autoAssigns') ترقيم تلقائي للتذكرة
+        form#addReservationForm(novalidate)
+          .field
+            label.field-label(for='patientName', data-i18n='patientNameLabel') اسم المريض
+            input.input#patientName(type='text', name='name', dir='auto', placeholder='مثال: سارة أحمد', data-i18n-placeholder='patientNamePlaceholder', required, autocomplete='off')
+          .field
+            label.field-label(for='patientPhone')
+              span(data-i18n='phoneLabel') رقم الهاتف
+              = ' '
+              span.optional(data-i18n='optional') (اختياري)
+            input.input#patientPhone(type='tel', name='phone', dir='ltr', placeholder='مثال: +20 100 000 0000', data-i18n-placeholder='phonePlaceholder', autocomplete='off')
+          .field
+            label.field-label(for='visitReason')
+              span(data-i18n='reasonLabel') سبب الزيارة / نوع الكشف
+              = ' '
+              span.optional(data-i18n='optional') (اختياري)
+            input.input#visitReason(type='text', name='reason', dir='auto', placeholder='مثال: كشف، متابعة', data-i18n-placeholder='reasonPlaceholder', autocomplete='off')
+          .field-row
+            .field
+              label.field-label(for='visitPriority', data-i18n='priorityLabel') الأولوية
+              select.select#visitPriority(name='priority')
+                option(value='normal', data-i18n='priorityNormal') عادي
+                option(value='urgent', data-i18n='priorityUrgent') عاجل (تقديم الدور)
+            .field
+              label.field-label(for='initialStatus', data-i18n='initialStatusLabel') الحالة المبدئية
+              select.select#initialStatus(name='status')
+                option(value='waiting', data-i18n='statusWaiting') في الانتظار
+                option(value='confirmed', data-i18n='statusConfirmed') مؤكد
+          button.btn.btn-teal.btn-block#addPatientBtn(type='submit', data-i18n='addToQueue') إضافة إلى الطابور
+
+        .panel-footer-actions
+          button.btn.btn-subtle.btn-sm#clearCompletedBtn(type='button', data-i18n='clearCompleted') مسح المكتمل
+          button.btn.btn-danger-ghost.btn-sm#resetQueueBtn(type='button', data-i18n='resetQueue') إعادة تعيين الطابور
+
+      section.panel.panel-queue(aria-labelledby='queueHeading')
+        .panel-header.panel-header-wrap
+          div
+            h2.panel-title#queueHeading(data-i18n='liveQueue') الطابور المباشر
+            span.panel-hint(data-i18n='reorderHint') اسحب الصفوف أو استخدم الأسهم لإعادة الترتيب
+          .filter-tabs(role='tablist', aria-label='Filter reservations')
+            button.filter-tab.is-active#filterActive(type='button', role='tab', aria-selected='true', data-filter='active', data-i18n='filterActive') النشط
+            button.filter-tab#filterAll(type='button', role='tab', aria-selected='false', data-filter='all', data-i18n='filterAll') الكل
+            button.filter-tab#filterCompleted(type='button', role='tab', aria-selected='false', data-filter='completed', data-i18n='filterCompleted') المكتمل
+
+        .now-serving-banner#nowServingBanner(hidden)
+          .banner-left
+            span.banner-label(data-i18n='nowInRoom') داخل غرفة الكشف الآن
+            .banner-patient
+              span.ticket-badge.ticket-badge-lg#currentTicket(dir='ltr') #0
+              strong.banner-name#currentName(dir='auto')
+              span.banner-meta#currentReason(dir='auto')
+          button.btn.btn-outline-light.btn-sm#completeCurrentBtn(type='button', data-i18n='markCompleted') إنهاء الكشف
+
+        .queue-list#queueList(aria-live='polite')
+        .empty-state#emptyState
+          .empty-icon(aria-hidden='true')
+            svg(width='32', height='32', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='1.5', stroke-linecap='round', stroke-linejoin='round')
+              path(d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2')
+              circle(cx='9', cy='7', r='4')
+              path(d='M23 21v-2a4 4 0 0 0-3-3.87')
+              path(d='M16 3.13a4 4 0 0 1 0 7.75')
+          h3.empty-title(data-i18n='emptyTitle') لا يوجد مرضى في هذه القائمة
+          p.empty-text(data-i18n='emptyText') أضف حجزًا جديدًا من النموذج لبدء الطابور المباشر.
+
+    .toast-region#toastRegion(aria-live='assertive', aria-atomic='true')
+
+block scripts
+  script(src='/javascripts/reception.js')
