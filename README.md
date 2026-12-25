@@ -218,6 +218,217 @@ At the top of the queue list, click:
 
 ---
 
+## Part 9: Put the App Online on a VPS (Micro Step-by-Step Guide)
+
+> **What is a VPS?**
+> A **VPS** (Virtual Private Server) is simply a small computer that stays turned on 24 hours a day on the internet. Instead of keeping your own laptop open all day at the clinic, you rent a tiny computer from a company on the internet (for example: **Hostinger**, **DigitalOcean**, **Hetzner**, **Vultr**, or **Contabo**). Then your Reception Desk, tablet, and Waiting Room TV can all open the app from a web link!
+
+> **Take it slow.** You do **not** need to understand what the commands mean. Just **copy** each line exactly as shown, **paste** it, and press **Enter** — one small step at a time.
+
+---
+
+### Step 9.1: Rent a VPS (One-Time)
+1. Go to any VPS provider website (for example: DigitalOcean, Hostinger, Hetzner, or Vultr) and create an account.
+2. Click the button to **Create a new server / VPS** (some websites call it a **Droplet** or **Instance**).
+3. When it asks you to choose settings, pick these simple options:
+   - **Operating System (OS):** **Ubuntu 24.04** (or **Ubuntu 22.04** — both work great).
+   - **Size / Plan:** The smallest plan with **at least 1 GB or 2 GB RAM** (usually around \$4–\$6 per month).
+   - **Location / Region:** Pick the city or country closest to your clinic.
+   - **Login Method:** Choose **Password** and write down a strong password you can copy and paste later.
+4. Click **Create** and wait 1 to 2 minutes until the server says **Running / Active**.
+5. **Write down these 3 pieces of information** (you will need them in the next step):
+   - **IP Address** — four groups of numbers separated by dots (for example: `123.45.67.89`). Think of this like the server's phone number on the internet.
+   - **Username** — usually **`root`**.
+   - **Password** — the password you chose (or the one emailed to you).
+
+---
+
+### Step 9.2: Open the Black Window on Your Own Computer
+You will type commands into your **own** computer to talk to the VPS over the internet.
+
+- **On Windows:**
+  1. Click the **Start** button (the Windows icon at the bottom).
+  2. Type **`cmd`** on your keyboard.
+  3. Click **Command Prompt** (a black window will open).
+- **On Mac:**
+  1. Press **`Command (⌘) + Space`** on your keyboard to open Spotlight Search.
+  2. Type **`Terminal`** and press **Enter** (a small text window will open).
+
+---
+
+### Step 9.3: Connect to Your VPS
+1. Copy this line, **replace `123.45.67.89` with YOUR server's IP Address**, and paste it into the window:
+   ```bash
+   ssh root@123.45.67.89
+   ```
+   *(If your VPS gave you a different username instead of `root`, replace `root` with that username.)*
+   - **How to paste on Windows:** Right-click inside the black window (or press `Ctrl + V`).
+   - **How to paste on Mac:** Press `Command (⌘) + V`.
+2. Press the **Enter** key.
+3. **First time only:** You might see a question asking:
+   `Are you sure you want to continue connecting (yes/no)?`
+   - Type the full word **`yes`** and press **Enter**.
+4. Next, it will ask for your **password**.
+   - **IMPORTANT — Do NOT panic!** When you type or paste your password, **nothing will show up on the screen** (no stars `*`, no dots `•`, no letters). This is a safety feature so nobody looking at your screen can see your password.
+   - Type (or right-click / `Command + V` to paste) your password **once**, then press **Enter**.
+5. **How to know you are connected:** The beginning of the line will change to something like:
+   ```text
+   root@my-server:~#
+   ```
+   **Congratulations!** You are now controlling your VPS!
+
+---
+
+### Step 9.4: Update the Server (One Line)
+1. Copy this exact line, paste it into the window, and press **Enter**:
+   ```bash
+   apt update && apt upgrade -y
+   ```
+2. Lots of text will scroll down the screen. That is completely normal — it is just updating the server like a phone update.
+3. **Wait patiently (1 to 3 minutes)** until the scrolling stops and you see `root@...:~#` again.
+
+---
+
+### Step 9.5: Install Git and Docker on the VPS
+These are the two free tools that let the VPS download and run the Clinic Queue app automatically.
+
+1. First, install **Git** (a tool that downloads the app files). Copy, paste, and press **Enter**:
+   ```bash
+   apt install -y git curl
+   ```
+   Wait until you see `root@...:~#` again.
+
+2. Next, download and install **Docker** (the tool that runs the app). Copy, paste, and press **Enter**:
+   ```bash
+   curl -fsSL https://get.docker.com | sh
+   ```
+   Wait 1 to 2 minutes until you see `root@...:~#` again.
+
+3. Check that Docker installed properly. Copy, paste, and press **Enter**:
+   ```bash
+   docker --version && docker compose version
+   ```
+   If you see two version numbers printed on the screen (like `Docker version 27...` and `Docker Compose version v2...`), **everything worked!**
+
+---
+
+### Step 9.6: Download the Clinic Queue App onto the VPS
+1. Copy this line, paste it, and press **Enter**:
+   ```bash
+   git clone https://github.com/Amsuna/queue_with_websocket_and_redis.git
+   ```
+   Wait a few seconds until you see `done.` and `root@...:~#` again.
+
+2. Move **inside** the app folder you just downloaded. Copy, paste, and press **Enter**:
+   ```bash
+   cd queue_with_websocket_and_redis
+   ```
+   Your line should now show `.../queue_with_websocket_and_redis#`.
+
+---
+
+### Step 9.7: Open the App's Door (Firewall Setup)
+Think of the firewall like a security guard at your server's front door. We want to let **two** things in:
+- **Door `22`** (so **you** can still connect to the server — **always allow this first!**)
+- **Door `3000`** (so your clinic browser can open the Clinic Queue app)
+
+We do **NOT** open door `6379` (that is the private database room, and only the app itself needs it).
+
+Copy and paste **each line one by one**, pressing **Enter** after each:
+
+1. Allow your own remote login (SSH):
+   ```bash
+   ufw allow OpenSSH
+   ```
+2. Allow the Clinic Queue website:
+   ```bash
+   ufw allow 3000/tcp
+   ```
+3. Turn the firewall on:
+   ```bash
+   ufw enable
+   ```
+   - If it asks `Command may disrupt existing ssh connections. Proceed with operation (y|n)?`, type **`y`** and press **Enter**.
+
+*(Note: Some VPS websites like DigitalOcean, AWS, or Oracle Cloud also have a separate **"Firewall" / "Security Group"** setting inside their website dashboard. If your website won't open later, check that dashboard and allow **TCP port `3000`** there too.)*
+
+---
+
+### Step 9.8: Start the App 24/7
+1. Make sure you are still inside the app folder (`queue_with_websocket_and_redis`).
+2. Copy this line, paste it, and press **Enter**:
+   ```bash
+   docker compose up -d --build
+   ```
+   *(The `-d` means "run quietly in the background" so the app stays ON even after you close the black window!)*
+3. **Wait patiently (1 to 3 minutes the very first time).** Lots of text will scroll past — this is completely normal.
+4. When it finishes and you see `root@...:~/queue_with_websocket_and_redis#` again, check that both pieces are running:
+   ```bash
+   docker compose ps
+   ```
+   Look for both **`clinic-queue-app`** and **`clinic-queue-redis`** showing **`Up`** (and `healthy`).
+5. Do one quick health check:
+   ```bash
+   curl http://localhost:3000/health
+   ```
+   If it prints **`"status":"ok"`** and **`"redis":"connected"`**, **your app is officially live on the internet!**
+
+---
+
+### Step 9.9: Open the App from Any Computer, Tablet, or TV
+1. Open Chrome, Safari, Edge, or Firefox on **any** device with internet.
+2. Click the address bar at the very top.
+3. Replace `123.45.67.89` with **YOUR server's IP Address**:
+   - **Reception Desk:**
+     ```text
+     http://123.45.67.89:3000
+     ```
+   - **Waiting Room Display (for the TV):**
+     ```text
+     http://123.45.67.89:3000/display
+     ```
+4. Notice it starts with **`http://`** (no `s` at the end) and ends with **`:3000`**.
+5. Check the top of the page for the green pill saying **متصل مباشر** / **Live**.
+6. You can now **close the black window** on your computer — the app will keep running 24/7 on the VPS! Even if the VPS restarts, the app turns itself back on automatically.
+
+---
+
+### Step 9.10: Simple Everyday VPS Commands (Save for Later)
+Whenever you want to check on, update, or stop your app on the VPS:
+1. Connect again with `ssh root@YOUR_IP_ADDRESS` (Step 9.3).
+2. Go into the app folder:
+   ```bash
+   cd queue_with_websocket_and_redis
+   ```
+3. Pick what you want to do:
+
+| What you want to do | Copy & paste this line |
+| --- | --- |
+| **Check if the app is running** | `docker compose ps` |
+| **See live app messages (press `Ctrl + C` to exit)** | `docker compose logs -f app` |
+| **Restart the app** | `docker compose restart` |
+| **Stop the app** | `docker compose down` |
+| **Start the app again** | `docker compose up -d` |
+| **Update to the newest version from GitHub** | `git pull && docker compose up -d --build` |
+
+---
+
+### Step 9.11: Common VPS Problems & Simple Fixes
+
+| Problem | Easy Fix |
+| --- | --- |
+| Nothing appears when typing the password | That is normal! Linux hides passwords completely. Type or paste it **once** and press **Enter**. |
+| **`Permission denied`** when logging in | Double-check your username (usually `root`) and password. Remember uppercase/lowercase letters matter. You can reset the root password from your VPS provider's website dashboard if needed. |
+| Browser says **"This site can't be reached"** or keeps spinning | 1. Make sure you typed **`http://`** (not `https://`) and **`:3000`** at the end.<br>2. Make sure you ran `ufw allow 3000/tcp`.<br>3. Log into your VPS provider's website and check if they have a **Cloud Firewall / Security Group** — if so, allow incoming **TCP port `3000`**. |
+| Error says **`command not found: docker`** | Go back to **Step 9.5** and run `curl -fsSL https://get.docker.com \| sh`. |
+| Error says **`no configuration file provided`** | You are not inside the app folder. Run `cd queue_with_websocket_and_redis` first, then try again. |
+| The app works, then says **`غير متصل / Disconnected`** | Run `docker compose restart` inside the app folder, then refresh your browser (`F5`). |
+| Error says **`permission denied`** before a docker command | If you are NOT logged in as `root`, add **`sudo `** in front of the command (for example: `sudo docker compose up -d --build`). |
+
+> **Tip for Later (Optional):** If you later buy a custom web name (like `queue.myclinic.com`) or want the lock icon (`https://`), ask a developer to put **Nginx** or **Caddy** in front of port `3000` so you don't have to type `:3000` or the IP address.
+
+---
+
 ## For Developers (Technical Reference)
 
 ### Project Routes
